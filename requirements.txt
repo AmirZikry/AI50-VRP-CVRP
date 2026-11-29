@@ -2,6 +2,7 @@ numpy
 vrplib
 openpyxl
 pandas
+websockets
 fastapi
 uvicorn
 streamlit
