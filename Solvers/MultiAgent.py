@@ -7,6 +7,8 @@ from Models.Routes import Route
 from Models.Solution import Solution 
 from Solvers.BaseSolver import BaseVRPSolver
 
+BASE_DIR = Path(__file__).resolve().parent.parent
+
 class MultiAgentSolver(BaseVRPSolver):
     def __init__(self, instance, instance_path: str | Path | None = None, ws_uri: str = "ws://localhost:8765"):
         super().__init__(instance)
@@ -21,11 +23,8 @@ class MultiAgentSolver(BaseVRPSolver):
 
     def solve(self) -> Solution:
         inst = self.instance
-        raw_path = (
-            self.instance_path
-            or getattr(inst, "file_path", None)
-            or getattr(inst, "path", None)
-        )
+        instanceName = inst.name
+        raw_path = BASE_DIR / "DataCVRP" / "instances" / f"{instanceName}.vrp"
         if raw_path is None:
             raise ValueError("Pass instance_path or store the .vrp path on self.instance.")
 
