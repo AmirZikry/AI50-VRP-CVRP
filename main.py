@@ -5,6 +5,7 @@ import openpyxl
 from openpyxl.styles import Font, PatternFill, Alignment, Border, Side
 from openpyxl.utils import get_column_letter
 from itertools import product
+from typing import Any, NamedTuple 
 
 from pathlib import Path
 import os
@@ -53,6 +54,11 @@ demands = ["1", "3", "5"]
 routes_length = ["1", "4", "6"]
 number = "01"
 
+class Prepared(NamedTuple):
+    instance: Any
+    best_cost: float
+    solver_names: list[str]
+    optimizer_names: list[str]
 
 def get_instances():
     name_instances = {Path(f).stem for f in os.listdir(f"{BASE_DIR}/DataCVRP/instances")}
@@ -367,32 +373,25 @@ def run_benchmark(
 
     return result_to_json(results, instance, best_cost)
 
-def stream_result(instanceName, chosen_solvers=None, chosen_optimizers=None, max_workers=None):
-    # this function will run immediately 
+def prepare_job(instanceName, chosen_solvers=None, chosen_optimizers=None) -> Prepared:
+    """Loads and validates everything. Raises FileNotFoundError / ValueError, runs nothing."""
     instance_path = BASE_DIR / "DataCVRP" / "instances" / f"{instanceName}.vrp"
     solution_path = BASE_DIR / "DataCVRP" / "solutions" / f"{instanceName}.sol"
 
     instance = load_instance(instance_path, is_local=True)
-    best_known = vrplib.read_solution(solution_path)
-    best_cost = best_known["cost"]
+    best_cost = vrplib.read_solution(solution_path)["cost"]
 
     solver_names = _resolve(chosen_solvers, SOLVER_NAMES, "solver", none_means_all=True)
     optimizer_names = _resolve(chosen_optimizers, OPTIMIZER_NAMES, "optimizer", none_means_all=False)
+    return Prepared(instance, best_cost, solver_names, optimizer_names)
 
-    return _run_jobs(instance, best_cost, solver_names, optimizer_names, max_workers)
 
-
-def _run_jobs(instance, best_cost, solver_names, optimizer_names, max_workers):
-    #  only starts running when the router reads it
+def _run_jobs(instance, best_cost, solver_names, optimizer_names, executor):
     pending_futures = {}
+    for s_name in solver_names:
+        fut = executor.submit(_run_standalone_worker, instance, s_name, best_cost)
+        pending_futures[fut] = ("standalone", s_name)
 
-    with ProcessPoolExecutor(max_workers=max_workers) as executor:
-        # 1. Submit all standalone solver jobs immediately
-        for s_name in solver_names:
-            fut = executor.submit(_run_standalone_worker, instance, s_name, best_cost)
-            pending_futures[fut] = ("standalone", s_name)
-
-        # 2. Drain futures as they complete, dynamically queueing hybrid jobs
         while pending_futures:
             for fut in as_completed(list(pending_futures.keys())):
                 job_type, meta = pending_futures.pop(fut)
