@@ -22,7 +22,8 @@ export default function Benchmark() {
   const batch = useRunStore((s) => s.batch);
   const setBatch = useRunStore((s) => s.setBatch);
   const cancelRun = useRunStore((s) => s.cancelRun);
-
+  const setProgress = useRunStore((s) => s.setProgress);
+  const progress = useRunStore((s) => s.progress);
   const hasResults = batch.length > 0;
   const isRunning = status === "running";
   const isStale = (token: number) => useRunStore.getState().runToken !== token;
@@ -31,12 +32,17 @@ export default function Benchmark() {
     const token = useRunStore.getState().runToken;
     setStatus("running");
     try {
-      const results = await startRunAll(settings.instance);
+      const results = await startRunAll(settings.instance, (done, total) => {
+        if (!isStale(token)) setProgress({ done, total });
+      });
       if (isStale(token)) return;
       setBatch(results);
     } catch (err) {
       console.error("Run failed:", err);
-      if (!isStale(token)) setStatus("failed");
+      if (!isStale(token)) {
+        setProgress(null);
+        setStatus("failed");
+      }
     }
   }
 
@@ -101,6 +107,26 @@ export default function Benchmark() {
                 </span>
               )}
             </div>
+
+            {isRunning && (
+              <div className="space-y-1">
+                <div className="h-1.5 w-full rounded-full bg-muted overflow-hidden">
+                  {progress && progress.total > 1 ? (
+                    <div
+                      className="h-full bg-primary transition-all"
+                      style={{ width: `${(progress.done / progress.total) * 100}%` }}
+                    />
+                  ) : (
+                    <div className="h-full w-full bg-primary/50 animate-pulse" />
+                  )}
+                </div>
+                <p className="text-[11px] text-muted-foreground">
+                  {progress && progress.total > 1
+                    ? `${progress.done} / ${progress.total} done`
+                    : "Running…"}
+                </p>
+              </div>
+            )}            
 
             <Button
               onClick={handleRunAll}

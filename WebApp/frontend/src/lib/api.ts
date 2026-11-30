@@ -2,6 +2,7 @@
 import type { RunSettings, RunResult, RunType, InstanceData } from "@/types";
 
 const API_URL: string = import.meta.env.VITE_API_URL ?? "http://localhost:8000";
+const POLL_MS = 1000;
 
 type ApiRow = {
   type: RunType;
@@ -17,15 +18,21 @@ type ApiRow = {
   error: string | null;
 };
 
-const POLL_MS = 1000;
-
 type JobStatus = "running" | "done" | "failed" | "cancelled";
-type Job = { job_id: string; status: JobStatus; rows: ApiRow[]; done: number; total: number; error: string | null };
+type Job = {
+  job_id: string;
+  status: JobStatus;
+  rows: ApiRow[];
+  done: number;
+  total: number;
+  error: string | null;
+};
 
 async function postSolutions(
   instanceName: string,
   solvers: string[] | "all",
   optimizer: string | null,
+  onProgress?: (done: number, total: number) => void,
 ): Promise<ApiRow[]> {
   const gen = ++generation;
 
@@ -34,10 +41,10 @@ async function postSolutions(
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify({ instanceName, solvers, optimizer }),
   });
-  if (!res.ok) throw new Error(await errorMessage(res, "Request failed"));   
+  if (!res.ok) throw new Error(await errorMessage(res, "Request failed")); 
   const { job_id } = (await res.json()) as { job_id: string };
 
-  if (gen !== generation) {            
+  if (gen !== generation) {
     deleteJob(job_id);
     throw new JobCancelledError();
   }
@@ -47,6 +54,7 @@ async function postSolutions(
     while (true) {
       const job = await getJob(job_id);
       if (gen !== generation) throw new JobCancelledError();
+      onProgress?.(job.done, job.total);
       if (job.status === "done") return job.rows;
       if (job.status === "failed") throw new Error(job.error ?? "The run failed");
       if (job.status === "cancelled") throw new JobCancelledError();
@@ -88,8 +96,11 @@ export async function startRun(s: RunSettings): Promise<RunResult> {
 }
 
 // "Run all": every solver (15 rows)
-export async function startRunAll(instance: string): Promise<RunResult[]> {
-  const rows = await postSolutions(instance, "all", "all");
+export async function startRunAll(
+  instance: string,
+  onProgress?: (done: number, total: number) => void,
+): Promise<RunResult[]> {
+  const rows = await postSolutions(instance, "all", "all", onProgress);
   const ok: RunResult[] = [];
   for (const row of rows) {
     try {
@@ -173,7 +184,6 @@ export async function exportBenchmarkExcel(instanceName: string, results: RunRes
   link.click();
   URL.revokeObjectURL(url);
 }
-
 // job_id and cancel
 export class JobCancelledError extends Error {
   constructor() { super("Run cancelled");}
@@ -197,7 +207,7 @@ async function apiFetch(path: string, init?: RequestInit): Promise<Response> {
 
 const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
 
-let generation = 0;
+let generation = 0; 
 let activeJobId: string | null = null;
 function deleteJob(id: string) {
   void fetch(`${API_URL}/solutions/${id}`, { method: "DELETE" }).catch(() => {});
