@@ -37,40 +37,45 @@ export default function ResultsTable() {
 	}));
 
 	return (
-		<div className="w-full rounded overflow-hidden shadow-lg">
-			<TableContainer
-				component={Paper}
-				sx={{ width: "100%", maxHeight: "65vh" }}
-			>
-				<Table
-					stickyHeader
-					sx={{ width: "100%", tableLayout: "auto" }}
-					aria-label="results table"
+		<div className="w-full h-full rounded overflow-hidden shadow-lg">
+			<TableContainer component={Paper} sx={{ width: "100%", height: "100%" }}>
+<Table
+	stickyHeader
+	sx={{
+		width: "100%",
+		height: rows.length === 0 ? "100%" : "auto",
+		tableLayout: "auto",
+	}}
+	aria-label="results table"
+>
+	<TableHead>
+		<TableRow>
+			<TableCell>Method</TableCell>
+			<TableCell align="center">Type</TableCell>
+			<TableCell align="center">Mean Gap</TableCell>
+			<TableCell align="center">Best Gap</TableCell>
+			<TableCell align="center">Runtime&nbsp;(s)</TableCell>
+		</TableRow>
+	</TableHead>
+	<TableBody>
+		{rows.length === 0 ? (
+			<TableRow sx={{ height: "100%" }}>
+				<TableCell
+					colSpan={5}
+					align="center"
+					sx={{
+						color: "text.secondary",
+						verticalAlign: "middle",
+						borderBottom: 0,
+					}}
 				>
-					<TableHead>
-						<TableRow>
-							<TableCell>Method</TableCell>
-							<TableCell align="center">Type</TableCell>
-							<TableCell align="center">Mean Gap</TableCell>
-							<TableCell align="center">Best Gap</TableCell>
-							<TableCell align="center">Runtime&nbsp;(s)</TableCell>
-						</TableRow>
-					</TableHead>
-					<TableBody>
-						{rows.length === 0 ? (
-							<TableRow>
-								<TableCell
-									colSpan={5}
-									align="center"
-									sx={{ py: 4, color: "text.secondary" }}
-								>
-									{status === "running"
-										? "Running all 15 solver combinations..."
-										: 'No benchmark results yet.'}
-								</TableCell>
-							</TableRow>
-						) : (
-							rows.map((row) => (
+					{status === "running"
+						? "Running all 15 solver combinations..."
+						: "No benchmark results yet."}
+				</TableCell>
+			</TableRow>
+		) : (
+			rows.map((row) => (
 								<TableRow
 									key={row.key}
 									sx={{ "&:last-child td, &:last-child th": { border: 0 } }}
