@@ -39,7 +39,7 @@ export default function ConvergenceChart() {
         />
         <Tooltip
           contentStyle={{ fontSize: 11, borderRadius: 8, border: "1px solid #dce4ee" }}
-          formatter={(value: number) => [value.toLocaleString(), "Cost"]}
+          formatter={(value) => [typeof value === "number" ? value.toLocaleString() : String(value ?? ""),"Cost",]}
           labelFormatter={(label) => `Iter ${label}`}
         />
         <Legend wrapperStyle={{ fontSize: 11 }} />
