@@ -37,6 +37,8 @@ export default function Sidebar() {
   const addRun = useRunStore((s) => s.addRun);
   const setBatch = useRunStore((s) => s.setBatch);
   const setInstanceData = useRunStore((s) => s.setInstanceData);
+  const setProgress = useRunStore((s) => s.setProgress);
+  const progress = useRunStore((s) => s.progress);
 
   useEffect(() => {
     const controller = new AbortController();
@@ -85,12 +87,17 @@ export default function Sidebar() {
     const token = useRunStore.getState().runToken;
     setStatus("running");
     try {
-      const results = await startRunAll(settings.instance);
+      const results = await startRunAll(settings.instance, (done, total) => {
+        if (!isStale(token)) setProgress({ done, total });
+      });
       if (isStale(token)) return;
       setBatch(results);
     } catch (err) {
       console.error("Run failed:", err);
-      if (!isStale(token)) setStatus("failed");
+      if (!isStale(token)) {
+        setProgress(null);
+        setStatus("failed");
+      }
     }
   }
 
@@ -195,6 +202,20 @@ export default function Sidebar() {
             </span>
           )}
         </div>
+
+        {status === "running" && progress && progress.total > 1 && (
+          <div className="space-y-1">
+            <div className="h-1.5 w-full rounded-full bg-muted overflow-hidden">
+              <div
+                className="h-full bg-primary transition-all"
+                style={{ width: `${(progress.done / progress.total) * 100}%` }}
+              />
+            </div>
+            <p className="text-[11px] text-muted-foreground">
+              {progress.done} / {progress.total} done
+            </p>
+          </div>
+        )}
 
         <Button
           onClick={handleRun}
