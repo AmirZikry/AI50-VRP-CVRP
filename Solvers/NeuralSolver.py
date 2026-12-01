@@ -1,22 +1,3 @@
-"""Neural CVRP solver: an RL4CO Attention Model, trained with reinforcement learning.
-
-How it was trained (see the training notebooks):
-    Variant A: 100-customer random instances, then
-    Variant C: fine-tuned on the XML100 *training* families (never on the test families).
-The weights are stored in  Solvers/weights/neural_cvrp_C.pt  (about 2.8 MB).
-
-How it solves an instance:
-    1. Rescale the coordinates into the unit square and divide the demands by the capacity
-       (that is the format the network was trained on).
-    2. Let the network build tours. samples == 1 -> "greedy" (one deterministic tour, ~0.05 s);
-       samples > 1 -> "sampling" (draw that many random tours following the network's
-       probabilities and keep the best one).
-    3. Cut the tour into routes wherever it returns to the depot.
-
-torch / rl4co are imported only when solve() runs (a "lazy import"), so the rest of the
-project still works on a machine where they are not installed, and creating this solver
-object is instant.
-"""
 from pathlib import Path
 import warnings
 
@@ -36,7 +17,7 @@ _MODEL_CACHE = {}
 def _load_model(weights_path, device):
     key = (str(weights_path), device)
     if key not in _MODEL_CACHE:
-        import torch                                   # lazy imports, see the module docstring
+        import torch                                   
         from rl4co.envs.routing import CVRPEnv
         from rl4co.models import AttentionModel
 
@@ -55,16 +36,11 @@ class NeuralSolver(BaseVRPSolver):
         super().__init__(instance)
         self.samples = int(samples)
         self.seed = int(seed)
-        self.device = device            # "cpu" (safe inside worker processes), "cuda", or "auto"
+        self.device = device            
         self.weights_path = Path(weights_path) if weights_path else DEFAULT_WEIGHTS
-        self.chunk = int(chunk)         # how many sampled tours are built at once (memory)
-        # How many CPU threads torch may use inside this process. With the default (all cores),
-        # several worker processes running at once (GA, Ant Colony, ...) fight for the cores and
-        # torch slows down a lot (measured: 11 s alone -> 63 s next to another solver, on 2 cores).
-        # 1 thread is slower alone (about 14 s instead of 6.5 s) but stays stable. None = torch default.
+        self.chunk = int(chunk)         
         self.threads = threads
 
-    # ------------------------------------------------------------------ public API
     def solve(self) -> Solution:
         inst = self.instance
         if inst.node_coords is None:
@@ -77,7 +53,6 @@ class NeuralSolver(BaseVRPSolver):
         customer_routes = self._decode()
         return self._to_solution(customer_routes)
 
-    # ------------------------------------------------------------------ internals
     def _decode(self):
         import torch
         from tensordict import TensorDict
