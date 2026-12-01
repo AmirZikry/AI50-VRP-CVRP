@@ -19,6 +19,7 @@ from Solvers.ClarkeWright import ClarkeWrightSolver
 from Solvers.GeneticAlgo import GeneticAlgorithmSolver 
 from Solvers.AntColony import AntColonySolver
 from Solvers.MultiAgent import MultiAgentSolver
+from Solvers.NeuralSolver import NeuralSolver
 
 # Post-Optimization Metaheuristics
 from Optimizer.SimAnneal import Simulated_Annealing
@@ -39,7 +40,8 @@ SOLVER_NAMES = [
     "Clarke-Wright",
     "Genetic Algorithm",
     "Ant Colony",
-    "Multi Agent"
+    "Multi Agent",
+    "Neural (RL4CO)"
 ]
 
 OPTIMIZER_NAMES = [
@@ -76,6 +78,7 @@ def get_solvers(instance):
         "Genetic Algorithm":GeneticAlgorithmSolver(instance, pop_size=100, generations=200, seed=42),
         "Ant Colony":AntColonySolver(instance, num_ants=50, num_iterations=100, alpha=0.95, beta=0.45, rho=0.3, Q=0.5),
         "Multi Agent":MultiAgentSolver(instance),
+        "Neural (RL4CO)": NeuralSolver(instance)
     }
 
 def get_optimizers():
@@ -93,6 +96,7 @@ def build_solver(solver_name: str, instance):
         "Genetic Algorithm": GeneticAlgorithmSolver(instance, pop_size=100, generations=200, seed=42),
         "Ant Colony": AntColonySolver(instance, num_ants=50, num_iterations=100, alpha=0.95, beta=0.45, rho=0.3, Q=0.5),
         "Multi Agent":MultiAgentSolver(instance),
+        "Neural (RL4CO)": NeuralSolver(instance)
     }
     return solvers[solver_name]
 
@@ -253,7 +257,8 @@ SOLVER_TYPES = {
     "Clarke-Wright" : "Heuristic",
     "Genetic Algorithm" : "Metaheuristic",
     "Ant Colony" : "Metaheuristic",
-    "Multi Agent" : "Multi-Agent"
+    "Multi Agent" : "Multi-Agent",
+    "Neural (RL4CO)" : "Neural"
     }
 
 def _make_row(config_type, solver_name, opt_name, instance, sol, best_cost, runtime):

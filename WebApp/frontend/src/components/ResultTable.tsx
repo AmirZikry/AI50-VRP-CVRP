@@ -9,11 +9,13 @@ import { useRunStore } from "@/store/runStore";
 import type { RunResult } from "@/types";
 
 const METAHEURISTICS = new Set(["Genetic Algorithm", "Ant Colony"]);
+const NEURAL = new Set(["Neural (RL4CO)"]);
 
 function getMethodType(r: RunResult): string {
 	const hasOptimizer = r.optimizer && r.optimizer.toLowerCase() !== "none";
 	if (hasOptimizer) return "Hybrid";
 	if (METAHEURISTICS.has(r.solver)) return "Metaheuristic";
+	if (NEURAL.has(r.solver)) return "Neural";
 	return "Heuristic";
 }
 
