@@ -1,6 +1,12 @@
-tabulate
 numpy
 vrplib
-typing
 openpyxl
 pandas
+websockets
+fastapi
+uvicorn
+streamlit
+matplotlib
+python-dotenv
+torch
+rl4co==0.7.0
