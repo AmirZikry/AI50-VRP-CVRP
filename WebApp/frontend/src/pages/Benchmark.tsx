@@ -61,14 +61,6 @@ export default function Benchmark() {
 		}
 	}
 
-	function handlePrimaryAction() {
-		if (!hasResults) {
-			handleRunAll();
-		} else {
-			handleExportExcel();
-		}
-	}
-
 	return (
 		<div className="h-[calc(100vh-57px)] w-screen relative left-1/2 -ml-[50vw] bg-background">
 			<div className="flex h-full w-full flex-col lg:flex-row gap-5 px-6 py-5">
@@ -167,17 +159,11 @@ export default function Benchmark() {
 						</Card>
 
 						<button
-							onClick={handlePrimaryAction}
-							disabled={isRunning || exporting}
+							onClick={handleExportExcel}
+							disabled={!hasResults || isRunning || exporting}
 							className="shrink-0 bg-primary hover:bg-primary/80 disabled:opacity-50 disabled:cursor-not-allowed text-white font-bold py-2 px-4 rounded cursor-pointer"
 						>
-							{isRunning
-								? "Running all..."
-								: exporting
-									? "Generating Excel..."
-									: hasResults
-										? "Export to Excel"
-										: "Run all"}
+							{exporting ? "Generating Excel..." : "Export to Excel"}
 						</button>
 					</div>
 				</main>
