@@ -397,26 +397,26 @@ def _run_jobs(instance, best_cost, solver_names, optimizer_names, executor):
         fut = executor.submit(_run_standalone_worker, instance, s_name, best_cost)
         pending_futures[fut] = ("standalone", s_name)
 
-        while pending_futures:
-            for fut in as_completed(list(pending_futures.keys())):
-                job_type, meta = pending_futures.pop(fut)
+    while pending_futures:
+        for fut in as_completed(list(pending_futures.keys())):
+            job_type, meta = pending_futures.pop(fut)
 
-                if job_type == "standalone":
-                    solver_name, init_sol, row, solver_runtime = fut.result()
+            if job_type == "standalone":
+                solver_name, init_sol, row, solver_runtime = fut.result()
 
-                    yield row                    
-                    if not optimizer_names:
-                        pass
-                    elif init_sol is None:
-                        for opt_name in optimizer_names:
-                            yield _error_row("Hybrid", solver_name, opt_name, time.perf_counter(), "Base solver failed")
-                    else:
-                        for opt_name in optimizer_names:
-                            h_fut = executor.submit(_run_hybrid_worker, instance, solver_name, opt_name, init_sol, best_cost, solver_runtime)
-                            pending_futures[h_fut] = ("hybrid", (solver_name, opt_name))
+                yield row
+                if not optimizer_names:
+                    pass
+                elif init_sol is None:
+                    for opt_name in optimizer_names:
+                        yield _error_row("Hybrid", solver_name, opt_name, time.perf_counter(), "Base solver failed")
+                else:
+                    for opt_name in optimizer_names:
+                        h_fut = executor.submit(_run_hybrid_worker, instance, solver_name, opt_name, init_sol, best_cost, solver_runtime)
+                        pending_futures[h_fut] = ("hybrid", (solver_name, opt_name))
 
-                elif job_type == "hybrid":
-                    hybrid_row = fut.result()
-                    yield hybrid_row
+            elif job_type == "hybrid":
+                hybrid_row = fut.result()
+                yield hybrid_row
 
-                break
+            break
