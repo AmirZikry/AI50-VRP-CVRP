@@ -241,7 +241,7 @@ export default function Sidebar() {
           disabled={status === "running"}
           className="w-full h-9 text-xs"
         >
-          Run all (18 combinations)
+          Run all (21 combinations)
         </Button>
       </div>
     </aside>

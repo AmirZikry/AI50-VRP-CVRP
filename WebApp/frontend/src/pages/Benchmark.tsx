@@ -136,8 +136,8 @@ export default function Benchmark() {
 							{isRunning
 								? "Running..."
 								: hasResults
-									? "Re-run all (15 combinations)"
-									: "Run all (15 combinations)"}
+									? "Re-run all (21 combinations)"
+									: "Run all (21 combinations)"}
 						</Button>
 
 						{isRunning && (
