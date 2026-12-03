@@ -28,6 +28,10 @@ export const DEFAULT_SETTINGS: RunSettings = {
     optimizer: null,
 };
 
+function pickBest(batch: RunResult[]): RunResult | null {
+    return [...batch].filter((r) => r.valid).sort((a, b) => a.gap - b.gap)[0] ?? null;
+}
+
 export const useRunStore = create<RunStore>((set, get) => ({
     status: "idle",
     settings: DEFAULT_SETTINGS,
@@ -66,7 +70,7 @@ export const useRunStore = create<RunStore>((set, get) => ({
         set((s) => ({ status: "idle", progress: null, runToken: s.runToken + 1 }));
     },
     addRun: (r) => set((s) => ({ runs: [...s.runs, r], currentRun: r, batch: [], status: "done", progress: null })),
-    setBatch: (batch) => set((s) => ({ batch, currentRun: null, runs: [...s.runs, ...batch], status: "done", progress: null })),
+    setBatch: (batch) => set((s) => ({ batch, currentRun: pickBest(batch), runs: [...s.runs, ...batch], status: "done", progress: null })),
     setInstanceData: (d) => set({ instanceData: d }),
     setProgress: (progress) => set({ progress }),
 }));

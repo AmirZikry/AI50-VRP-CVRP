@@ -1,5 +1,7 @@
 // XML100 instance names code : XML100_ABCD_EF
 //   A = depot position    B = customer layout    C = demand pattern    D = route length    EF = ID of instances
+import { fetchInstanceData } from "@/lib/api";
+import { useRunStore } from "@/store/runStore";
 
 export type Choice = { value: string; label: string };
 
@@ -46,4 +48,14 @@ export function availableNumbers(all: string[], p: Omit<Parts, "num">): number[]
     .filter((n) => n.startsWith(prefix))
     .map((n) => Number(n.slice(prefix.length)))
     .sort((a, b) => a - b);
+}
+
+export function ensureInstanceData(instance: string, isStale: () => boolean) {
+  const current = useRunStore.getState().instanceData;
+  if (current?.name === instance) return;
+  fetchInstanceData(instance)
+    .then((d) => {
+      if (!isStale()) useRunStore.getState().setInstanceData(d);
+    })
+    .catch((e) => console.error("Could not load instance data:", e));
 }
