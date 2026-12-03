@@ -17,6 +17,7 @@ import {
 import InstancePicker from "@/components/InstancePicker";
 import { useRunStore } from "@/store/runStore";
 import { useEffect, useState } from "react";
+import { ensureInstanceData } from "@/lib/instances";
 
 const STATUS_LABELS: Record<string, string> = {
   idle: "Ready",
@@ -68,6 +69,7 @@ export default function Sidebar() {
       const result = await startRun(settings);
       if (isStale(token)) return;
       addRun(result);
+      ensureInstanceData(settings.instance, () => isStale(token));
       // Fetch instance node data for route visualisation if not cached
       if (
         !useRunStore.getState().instanceData ||

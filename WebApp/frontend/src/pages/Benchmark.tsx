@@ -5,6 +5,7 @@ import { Button } from "@/components/ui/button";
 import { Card } from "@/components/Card";
 import { startRunAll, exportBenchmarkExcel } from "@/lib/api";
 import { useRunStore } from "@/store/runStore";
+import { ensureInstanceData } from "@/lib/instances";
 
 const STATUS_LABELS: Record<string, string> = {
 	idle: "Ready",
@@ -38,6 +39,7 @@ export default function Benchmark() {
 			});
 			if (isStale(token)) return;
 			setBatch(results);
+			ensureInstanceData(settings.instance, () => isStale(token));
 		} catch (err) {
 			console.error("Run failed:", err);
 			if (!isStale(token)) {
