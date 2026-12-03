@@ -1,6 +1,6 @@
 // Define type of something
 
-export type RunType = "Heuristic" | "Metaheuristic" | "Hybrid";
+export type RunType = "Heuristic" | "Metaheuristic" | "Hybrid" | "Neural";
 
 export type RunSettings ={
     instance : string;
