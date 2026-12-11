@@ -8,17 +8,6 @@ import Paper from "@mui/material/Paper";
 import { useRunStore } from "@/store/runStore";
 import type { RunResult } from "@/types";
 
-const METAHEURISTICS = new Set(["Genetic Algorithm", "Ant Colony"]);
-const NEURAL = new Set(["Neural (RL4CO)"]);
-
-function getMethodType(r: RunResult): string {
-	const hasOptimizer = r.optimizer && r.optimizer.toLowerCase() !== "none";
-	if (hasOptimizer) return "Hybrid";
-	if (METAHEURISTICS.has(r.solver)) return "Metaheuristic";
-	if (NEURAL.has(r.solver)) return "Neural";
-	return "Heuristic";
-}
-
 function formatMethodName(r: RunResult): string {
 	const hasOptimizer = r.optimizer && r.optimizer.toLowerCase() !== "none";
 	return hasOptimizer ? `${r.solver} + ${r.optimizer}` : r.solver;
@@ -32,7 +21,7 @@ export default function ResultsTable() {
 	const rows = batch.map((r) => ({
 		key: `${r.solver}-${r.optimizer ?? "none"}`,
 		method: formatMethodName(r),
-		type: getMethodType(r),
+		type: r.type,
 		meanGap: r.gap,
 		bestGap: r.gap, // Replace with r.bestGap if your API returns multiple seeds
 		runtime: (r as RunResult & { runtime?: number }).runtime ?? 0,
@@ -72,8 +61,8 @@ export default function ResultsTable() {
 					}}
 				>
 					{status === "running"
-						? "Running all 15 solver combinations..."
-						: "No benchmark results yet."}
+						? "Running all 21 solver combinations..."
+						: "No results yet. Click “Run all” in the sidebar."}
 				</TableCell>
 			</TableRow>
 		) : (

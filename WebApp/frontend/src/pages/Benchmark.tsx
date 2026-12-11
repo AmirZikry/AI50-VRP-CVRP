@@ -5,6 +5,7 @@ import { Button } from "@/components/ui/button";
 import { Card } from "@/components/Card";
 import { startRunAll, exportBenchmarkExcel } from "@/lib/api";
 import { useRunStore } from "@/store/runStore";
+import { ensureInstanceData } from "@/lib/instances";
 
 const STATUS_LABELS: Record<string, string> = {
 	idle: "Ready",
@@ -38,6 +39,7 @@ export default function Benchmark() {
 			});
 			if (isStale(token)) return;
 			setBatch(results);
+			ensureInstanceData(settings.instance, () => isStale(token));
 		} catch (err) {
 			console.error("Run failed:", err);
 			if (!isStale(token)) {
@@ -56,14 +58,6 @@ export default function Benchmark() {
 			console.error("Excel export failed:", err);
 		} finally {
 			setExporting(false);
-		}
-	}
-
-	function handlePrimaryAction() {
-		if (!hasResults) {
-			handleRunAll();
-		} else {
-			handleExportExcel();
 		}
 	}
 
@@ -136,8 +130,8 @@ export default function Benchmark() {
 							{isRunning
 								? "Running..."
 								: hasResults
-									? "Re-run all (15 combinations)"
-									: "Run all (15 combinations)"}
+									? "Re-run all (21 combinations)"
+									: "Run all (21 combinations)"}
 						</Button>
 
 						{isRunning && (
@@ -165,17 +159,11 @@ export default function Benchmark() {
 						</Card>
 
 						<button
-							onClick={handlePrimaryAction}
-							disabled={isRunning || exporting}
+							onClick={handleExportExcel}
+							disabled={!hasResults || isRunning || exporting}
 							className="shrink-0 bg-primary hover:bg-primary/80 disabled:opacity-50 disabled:cursor-not-allowed text-white font-bold py-2 px-4 rounded cursor-pointer"
 						>
-							{isRunning
-								? "Running all..."
-								: exporting
-									? "Generating Excel..."
-									: hasResults
-										? "Export to Excel"
-										: "Run all"}
+							{exporting ? "Generating Excel..." : "Export to Excel"}
 						</button>
 					</div>
 				</main>
