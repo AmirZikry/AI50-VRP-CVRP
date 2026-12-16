@@ -65,4 +65,3 @@ def cancel_solution_job(job_id: str):
         raise HTTPException(status.HTTP_404_NOT_FOUND, detail="Unknown job")
     return {"job_id": job.id, "status": job.status}
 
-
