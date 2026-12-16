@@ -66,4 +66,3 @@ def cancel_solution_job(job_id: str):
     return {"job_id": job.id, "status": job.status}
 
 
-    #TODO Stream Response send answer when done
