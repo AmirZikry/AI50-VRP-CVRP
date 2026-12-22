@@ -1,7 +1,7 @@
 // frontend that will call backend nanti
 import type { RunSettings, RunResult, RunType, InstanceData } from "@/types";
 
-const API_URL: string = import.meta.env.VITE_API_URL ?? "http://localhost:8000";
+const API_URL: string = (import.meta.env.VITE_API_URL ?? "http://localhost:8000").replace(/\/+$/, "");
 const POLL_MS = 1000;
 
 type ApiRow = {
