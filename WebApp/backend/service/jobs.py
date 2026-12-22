@@ -40,10 +40,12 @@ class JobManager:
         return self._jobs.get(job_id)
 
     def cancel(self, job_id) -> Job | None:
-        job = self._jobs.get(job_id)
-        if job is None or job.status in FINAL:
-            return job
-        job.cancel_event.set()
+        with self._lock:
+            job = self._jobs.get(job_id)
+            if job is None or job.status in FINAL:
+                return job
+            job.cancel_event.set()
+            job.status = "cancelled"
         ex = job.executor
         procs = list((ex._processes or {}).values())    
         ex.shutdown(wait=False, cancel_futures=True)    

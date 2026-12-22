@@ -36,11 +36,24 @@ async function postSolutions(
 ): Promise<ApiRow[]> {
   const gen = ++generation;
 
-  const res = await apiFetch("/solutions/", {
+  let res = await apiFetch("/solutions/", {
     method: "POST",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify({ instanceName, solvers, optimizer }),
   });
+  if (res.status === 409) {
+    const body = await res.clone().json().catch(() => null);
+    const staleId = body?.detail?.job_id;
+    if (typeof staleId === "string" && staleId) {
+      await apiFetch(`/solutions/${staleId}`, { method: "DELETE" }).catch(() => null);
+      if (gen !== generation) throw new JobCancelledError();
+      res = await apiFetch("/solutions/", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ instanceName, solvers, optimizer }),
+      });
+    }
+  }
   if (!res.ok) throw new Error(await errorMessage(res, "Request failed")); 
   const { job_id } = (await res.json()) as { job_id: string };
 
