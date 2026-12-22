@@ -267,7 +267,18 @@ SOLVER_TYPES = {
     "Neural (RL4CO)" : "Neural"
     }
 
-def _make_row(config_type, solver_name, opt_name, instance, sol, best_cost, runtime):
+def _format_history(history, max_points: int = 200):
+    if not history:
+        return []
+    n = len(history)
+    if n <= max_points:
+        indices = range(n)
+    else:
+        step = (n - 1) / (max_points - 1)
+        indices = [round(i * step) for i in range(max_points)]
+    return [{"t": i + 1, "cost": round(float(history[i]), 2)} for i in indices]
+
+def _make_row(config_type, solver_name, opt_name, instance, sol, best_cost, runtime, history=None):
     ev = evaluate_solution(instance, sol, best_known_cost=best_cost)
     return {
         "type": "Hybrid" if config_type == "Hybrid" else SOLVER_TYPES.get(solver_name, "Heuristic"),
@@ -279,7 +290,7 @@ def _make_row(config_type, solver_name, opt_name, instance, sol, best_cost, runt
         "valid": bool(ev.is_valid),
         "runtime": round(runtime, 3),
         "routes": [[int(s) for s in r.stops] for r in sol.routes],
-        "history": [],
+        "history": _format_history(history),
         "error": None,
     }
 
@@ -300,7 +311,8 @@ def _run_standalone_worker(instance, solver_name: str, best_cost: float):
         solver = build_solver(solver_name, instance)
         sol = solver.solve()
         runtime = time.perf_counter() - start
-        row = _make_row("Standalone", solver_name, "None", instance, sol, best_cost, runtime)
+        history = getattr(solver, "history", None)
+        row = _make_row("Standalone", solver_name, "None", instance, sol, best_cost, runtime, history=history)
         return solver_name, sol, row , runtime
     except Exception as e:
         row = _error_row("Standalone", solver_name, "None", start, e)
@@ -313,7 +325,8 @@ def _run_hybrid_worker(instance, solver_name: str, opt_name: str, init_sol, best
         opt_sol = optimizer.optimize()
         opt_runtime = time.perf_counter() - start
         total_runtime= runtime + opt_runtime
-        return _make_row("Hybrid", solver_name, opt_name, instance, opt_sol, best_cost, total_runtime)
+        history = getattr(optimizer, "history", None)
+        return _make_row("Hybrid", solver_name, opt_name, instance, opt_sol, best_cost, total_runtime, history=history)
     except Exception as e:
         return _error_row("Hybrid", solver_name, opt_name, start, e)
 

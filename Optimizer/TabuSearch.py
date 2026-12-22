@@ -51,6 +51,7 @@ class Tabu_Search(BaseOptimizer):
 
         best_routes = copy.deepcopy(current_routes)
         best_cost = current_cost
+        self.history: list[float] = [float(best_cost)]
 
         for _ in range(self.max_iterations):
             neighbors = self.generate_neighbors(current_routes)
@@ -81,5 +82,7 @@ class Tabu_Search(BaseOptimizer):
             if current_cost < best_cost:
                 best_cost = current_cost
                 best_routes = copy.deepcopy(current_routes)
+
+            self.history.append(float(best_cost))
 
         return Solution(best_routes, self.dist_matrix)

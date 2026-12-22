@@ -47,9 +47,9 @@ class Simulated_Annealing(BaseOptimizer):
 
         bestRoutes=copy.deepcopy(currentRoutes)
         bestCost=currentCost
+        self.history: list[float] = [float(bestCost)]
 
         while temp > self.minTemp:
-            print(f"Current Temp: {temp:.4f}, Current Cost: {currentCost:.4f}, Best Cost: {bestCost:.4f}")
             delta,neighborCost,neighborRoutes=self.Change_Neighbor(currentCost,currentRoutes)
             
             if delta < 0 or random.random() < math.exp(-delta/temp):
@@ -60,8 +60,8 @@ class Simulated_Annealing(BaseOptimizer):
             if(currentCost<bestCost):
                 bestCost=currentCost
                 bestRoutes=currentRoutes
-                
 
+            self.history.append(float(bestCost))
             temp*=self.coolingRate
         
         return Solution(bestRoutes, self.dist_matrix)

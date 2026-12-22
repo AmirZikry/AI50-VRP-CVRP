@@ -75,6 +75,7 @@ class AntColonySolver(BaseVRPSolver):
     def solve(self) -> Solution:
 
         best_solution = None
+        self.history: list[float] = []
 
         for _ in range(self.num_iterations):
 
@@ -86,6 +87,8 @@ class AntColonySolver(BaseVRPSolver):
             if best_solution is None or best_iteration.total_cost < best_solution.total_cost:
 
                 best_solution = best_iteration
+
+            self.history.append(float(best_solution.total_cost))
             
         return best_solution
 
