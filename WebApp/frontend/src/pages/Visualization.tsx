@@ -6,7 +6,6 @@ import { useRunStore } from "@/store/runStore";
 import { RunHeader } from "@/components/RunHeader";
 
 export default function Visualization() {
-  const run = useRunStore((s) => s.currentRun);
   const runs = useRunStore((s) => s.runs);
 
   return (

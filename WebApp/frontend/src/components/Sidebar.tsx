@@ -94,6 +94,7 @@ export default function Sidebar() {
       });
       if (isStale(token)) return;
       setBatch(results);
+      ensureInstanceData(settings.instance, () => isStale(token));
     } catch (err) {
       console.error("Run failed:", err);
       if (!isStale(token)) {

@@ -27,8 +27,14 @@ export type RunResult = {
 // type utk nodes
 export type InstanceData = {
   name: string;
-  dimension: number;
+  customers?: number;
+  dimension?: number;
   capacity: number;
+  depot?: number;
   coords: [number, number][]; // [x, y] per node (index 0 = depot)
   demands: number[]; // demand per node
+  bestKnown?: {
+    cost: number;
+    routes: number[][];
+  } | null;
 };
